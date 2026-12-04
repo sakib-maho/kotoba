@@ -4,7 +4,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
 export TART_HOME="${TART_HOME:-$HOME/VMs/tart}"
 TART="${TART:-$HOME/VMs/tools/tart/tart.app/Contents/MacOS/tart}"
-NAME=cicada-macos14
+NAME=kotoba-macos14
 IMAGE=ghcr.io/cirruslabs/macos-sonoma-vanilla:14.4.1
 KEY="$HOME/VMs/mac_key"
 SHARE="$HOME/VMs/share"
@@ -37,11 +37,11 @@ start)
   echo "VM at $(ip)"
   ;;
 deploy)
-  n="cicada-$(date +%s).tgz"
-  rm -f "$SHARE"/cicada-*.tgz
-  tar -czf "$SHARE/$n" -C "$repo/build" Cicada.app
-  run "pkill -x Cicada || true; sleep 1; rm -rf /Applications/Cicada.app; tar -xzf '/Volumes/My Shared Files/share/$n' -C /Applications
-    : > /tmp/livesubs-dev-debug.log; open /Applications/Cicada.app; sleep 5; pgrep -lx Cicada"
+  n="kotoba-$(date +%s).tgz"
+  rm -f "$SHARE"/kotoba-*.tgz
+  tar -czf "$SHARE/$n" -C "$repo/build" Kotoba.app
+  run "pkill -x Kotoba || true; sleep 1; rm -rf /Applications/Kotoba.app; tar -xzf '/Volumes/My Shared Files/share/$n' -C /Applications
+    : > /tmp/livesubs-dev-debug.log; open /Applications/Kotoba.app; sleep 5; pgrep -lx Kotoba"
   ;;
 listen)
   run "~/bin/lsctl stop; sleep 1; : > /tmp/livesubs-dev-debug.log; ~/bin/lsctl start; sleep 3
@@ -54,7 +54,7 @@ The macOS 14 test VM (tart, Apple silicon). Everything lives in ~/VMs: TART_HOME
 SSH key ~/VMs/mac_key, the shared folder ~/VMs/share (/Volumes/My Shared Files/share in the VM).
   tools/macos-vm/vm.sh setup     # once: pull the image (~18 GB), clone it, install the key and helpers
   tools/macos-vm/vm.sh start     # boot it (window on screen), tunnel the host proxy into it
-  tools/macos-vm/vm.sh deploy    # install build/Cicada.app (a dev build) in the VM and launch it
+  tools/macos-vm/vm.sh deploy    # install build/Kotoba.app (a dev build) in the VM and launch it
   tools/macos-vm/vm.sh listen <clip in ~/VMs/share> [wait]   # start listening, play the clip there, print the log
   tools/macos-vm/vm.sh ssh [command]
   tools/macos-vm/vm.sh stop

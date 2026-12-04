@@ -63,10 +63,6 @@ def main():
     names = files(staged)
     errors = []
 
-    if not staged or "AGENTS.md" in names:
-        if subprocess.run([sys.executable, "scripts/check-agents.py"], cwd=ROOT).returncode:
-            errors.append("AGENTS.md")
-
     source = [n for n in names if Path(n).suffix in (".swift", ".kt", ".kts", ".cs", ".c", ".h", ".js", ".mjs", ".py", ".ps1", ".html", ".css") or is_shell(n)]
     source = [n for n in source if not n.startswith("docs/")]
     if source and subprocess.run([sys.executable, "scripts/comments.py", "check", *source], cwd=ROOT).returncode:

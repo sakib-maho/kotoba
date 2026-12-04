@@ -38,3 +38,11 @@ venv/bin/python eval/tts_bench.py --model mlx-community/Qwen3-TTS-12Hz-0.6B-Base
 swiftc -O tools/transcribe.swift -o transcribe
 venv/bin/python eval/score.py --dir out --ref ref.wav --asr ./transcribe
 ```
+
+## Plugging a local voice into Kotoba (findings, not built yet)
+
+- `mlx_audio.server` serves an OpenAI-style `POST /v1/audio/speech` and accepts `ref_audio` (a file path on the server) and `ref_text` for cloning. Kotoba and the server run on the same Mac, so the path of Kotoba's saved recording (`voice/reference.wav` under Application Support) can be passed directly.
+- Kotoba only sends a voice reference to providers marked `clones` (today only Ling), and for other providers it sends just `voice`. A local provider needs a small change: mark it as cloning when its address is on this Mac, and send `ref_audio` and `ref_text` instead of `references`.
+- Sample rates differ: Kotoba plays streamed speech as 24 kHz mono, while Irodori produces 48 kHz. Either the server resamples, or Kotoba reads the rate from a WAV header instead of assuming raw 24 kHz PCM.
+- The server reloads nothing between requests once the model is loaded, but it re-encodes the reference every time (about 0.2 s with Irodori MF). Caching it needs a small server-side wrapper.
+- Your own 10 to 30 s recording is needed for a real test; it stays on this Mac.

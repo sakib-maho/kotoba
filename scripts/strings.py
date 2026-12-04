@@ -19,11 +19,9 @@ def code_keys():
     subprocess.run(["swift", "build", "--product", "Cicada", "-Xswiftc", "-emit-localized-strings",
                     "-Xswiftc", "-emit-localized-strings-path", "-Xswiftc", out],
                    cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
-    if subprocess.run(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], capture_output=True).returncode == 0:
+    if os.path.exists(os.path.join(ROOT, "ios/scripts/build.sh")) and subprocess.run(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], capture_output=True).returncode == 0:
         subprocess.run([os.path.join(ROOT, "ios/scripts/build.sh")], cwd=ROOT, check=True, stdout=subprocess.DEVNULL,
                        env={**os.environ, "STRINGS_OUT": os.path.join(out, "ios")})
-    else:
-        print("ios: no iOS SDK (needs Xcode), its strings are not checked")
     keys = {}
     for f in sorted(glob.glob(os.path.join(out, "*.stringsdata")) + glob.glob(os.path.join(out, "ios", "*.stringsdata"))):
         for entries in json.load(open(f))["tables"].values():

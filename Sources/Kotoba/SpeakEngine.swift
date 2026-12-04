@@ -85,6 +85,8 @@ final class SpeakEngine {
     var roomLanguage: (() -> String?)?
 
     let settings: AppSettings
+    private(set) var voiceActive = false
+    var userTalking: Bool { voiceActive || phase != .idle }
     private(set) var phase: Phase = .idle {
         didSet {
             if phase == .idle { unitIdle() }
@@ -244,10 +246,12 @@ final class SpeakEngine {
     }
 
     private func voiceBegan() {
+        voiceActive = true
         if phase == .idle { onLive?(.listening, "", "") }
     }
 
     private func voiceEnded(_ buffers: [AVAudioPCMBuffer], start: Date, cut: Bool) {
+        voiceActive = cut
         debugLog(String(format: "hands-free: sentence of %.1f s%@", Date().timeIntervalSince(start), cut ? " (cut, still talking)" : ""))
         segments.append((buffers, start, Date()))
         nextSegment()

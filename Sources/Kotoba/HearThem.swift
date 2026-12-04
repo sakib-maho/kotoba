@@ -16,6 +16,7 @@ final class HearThemEngine {
     private var running = false
     var onSpoke: ((_ text: String, _ language: String, _ seconds: Double) -> Void)?
     var rate: Float = AVSpeechUtteranceDefaultSpeechRate
+    var userTalking: (() -> Bool)?
 
     func say(segment id: Int, text: String, language: String) {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -36,7 +37,13 @@ final class HearThemEngine {
         guard !running else { return }
         running = true
         Task { [weak self] in
-            while let self, let item = self.next() {
+            while let self {
+                let waitStarted = Date()
+                // Hold their voice while the user is talking, so the two never overlap.
+                while self.userTalking?() == true, Date().timeIntervalSince(waitStarted) < Self.maxAge {
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                }
+                guard let item = self.next() else { break }
                 await self.play(item)
             }
             self?.running = false

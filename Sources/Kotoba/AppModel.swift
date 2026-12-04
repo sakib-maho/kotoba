@@ -1486,6 +1486,7 @@ final class AppModel: ObservableObject {
 
     private func translated(_ segID: Int, _ text: String) {
         if settings.hearThem, segID < ListenEngine.roomIDs {
+            hearThemEngine.userTalking = { [weak self] in self?.speak.userTalking == true }
             hearThemEngine.say(segment: segID, text: text, language: listen.resolvedTarget)
         }
         if let t = recentMeetingSegs[segID] { recentMeeting.append(.init(text: text, start: t.start, end: t.end)) }

@@ -31,6 +31,9 @@ final class AppSettings: ObservableObject {
     @Published var speakHandsFree: Bool {
         didSet { save() }
     }
+    @Published var hearThem: Bool {
+        didSet { save() }
+    }
     @Published var speakFrom: String {
         didSet { save() }
     }
@@ -229,6 +232,7 @@ final class AppSettings: ObservableObject {
         speakFrom = defaults.string(forKey: "speakFrom")
             ?? speakLocale(forLanguage: Cicada.myLanguage(systemLanguages: Locale.preferredLanguages))
         speakHandsFree = defaults.bool(forKey: "speakHandsFree")
+        hearThem = defaults.bool(forKey: "hearThem")
         speakTo = defaults.string(forKey: "speakTo") ?? "room"
         speakOutput = defaults.string(forKey: "speakOutput") ?? ""
         autoSystemMic = defaults.object(forKey: "autoSystemMic") as? Bool ?? true
@@ -292,6 +296,7 @@ final class AppSettings: ObservableObject {
         defaults.set(speakConfirmed, forKey: "speakConfirmed")
         defaults.set(speakFrom, forKey: "speakFrom")
         defaults.set(speakHandsFree, forKey: "speakHandsFree")
+        defaults.set(hearThem, forKey: "hearThem")
         defaults.set(speakTo, forKey: "speakTo")
         defaults.set(speakOutput, forKey: "speakOutput")
         defaults.set(autoSystemMic, forKey: "autoSystemMic")

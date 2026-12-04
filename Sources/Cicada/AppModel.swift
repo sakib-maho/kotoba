@@ -19,6 +19,8 @@ final class AppModel: ObservableObject {
     let voiceMic = VoiceMic()
     lazy var speak = SpeakEngine(settings: settings, voiceMic: voiceMic)
     lazy var roomListen = ListenEngine(settings: settings, role: .room)
+    let hearThemEngine = HearThemEngine()
+    private var hearThemSayCounter = 0
     var roomEchoCancel = true
     var roomEchoBypass = true
     var roomEchoGate = true
@@ -1483,6 +1485,9 @@ final class AppModel: ObservableObject {
     }
 
     private func translated(_ segID: Int, _ text: String) {
+        if settings.hearThem, segID < ListenEngine.roomIDs {
+            hearThemEngine.say(segment: segID, text: text, language: listen.resolvedTarget)
+        }
         if let t = recentMeetingSegs[segID] { recentMeeting.append(.init(text: text, start: t.start, end: t.end)) }
         if heldJoin?.seg.id == segID { heldJoin?.translation = text }
         if let i = heldRoom.firstIndex(where: { $0.id == segID }) { heldRoom[i].seg.translation = text }
@@ -2189,6 +2194,12 @@ final class AppModel: ObservableObject {
         case "speakAsk":
             speakAsking = arg != "off"
         case "speakConfirmed": settings.speakConfirmed = arg != "off"
+        case "hearThem":
+            settings.hearThem = arg != "off"
+            if !settings.hearThem { hearThemEngine.stop() }
+        case "hearThemSay":
+            hearThemSayCounter += 1
+            hearThemEngine.say(segment: -hearThemSayCounter, text: arg, language: listen.resolvedTarget)
         case "speakOn": enableSpeaking(true)
         case "speakOff": enableSpeaking(false)
         case "speakOut": speak.debugOutputURL = arg.isEmpty ? nil : URL(fileURLWithPath: arg)

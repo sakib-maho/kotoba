@@ -487,6 +487,10 @@ struct SettingsView: View {
                     Toggle("不用按键", isOn: $settings.speakHandsFree)
                         .toggleStyle(.switch).labelsHidden().controlSize(.small).tint(Palette.ink)
                 }
+                SettingsRow(title: L("听对方的译文"), detail: L("用耳机；对方的话会念出来")) {
+                    Toggle("听对方的译文", isOn: $settings.hearThem)
+                        .toggleStyle(.switch).labelsHidden().controlSize(.small).tint(Palette.ink)
+                }
                 SettingsRow(title: L("说\(settings.speakFromLang.name)，对方听到")) {
                     PillMenu(value: settings.speakTo == "room" ? L("跟随对方（\(targetName(model.speak.targetCode))）") : targetName(settings.speakTo),
                              options: [("room", L("跟随对方"))] + targetLanguages.map { ($0.code, $0.name) }) {

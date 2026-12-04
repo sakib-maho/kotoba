@@ -21,7 +21,11 @@ extension AppModel {
             if !settings.speakEnabled { enableSpeaking(true) }
             if !running { setRunning(true) }
         } else {
-            if running { setRunning(false) }
+            if running {
+                setRunning(false)
+                // "Continue recording" in the end-meeting question keeps the whole mode on.
+                if running { objectWillChange.send(); return }
+            }
             if settings.speakEnabled { enableSpeaking(false) }
             settings.hearThem = false
             settings.speakHandsFree = false

@@ -17,7 +17,6 @@ Sources/Kotoba/VirtualMic.swift: warning: 'weak' ownership of capture 'self' dif
 ios/scripts/build.sh: warning: Quote this to prevent word splitting. [SC2046]
 ios/scripts/host-recognizer.sh: warning: Prefer mapfile or read -a to split command output (or quote to avoid splitting). [SC2207]
 ios/scripts/host-recognizer.sh: warning: Prefer mapfile or read -a to split command output (or quote to avoid splitting). [SC2207]
-tools/audio-probe/clips.sh: error: ShellCheck only supports sh/bash/dash/ksh/'busybox sh' scripts. Sorry! [SC1071]
 windows/scripts/build.sh: warning: Don't use ls | grep. Use a glob or a for loop with a condition to allow non-alphanumeric filenames. [SC2010]
 windows/vm/run.sh: warning: Use spaces, not commas, to separate array elements. [SC2054]
 windows/vm/run.sh: warning: Use spaces, not commas, to separate array elements. [SC2054]

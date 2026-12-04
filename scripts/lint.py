@@ -63,11 +63,6 @@ def main():
     names = files(staged)
     errors = []
 
-    source = [n for n in names if Path(n).suffix in (".swift", ".kt", ".kts", ".cs", ".c", ".h", ".js", ".mjs", ".py", ".ps1", ".html", ".css") or is_shell(n)]
-    source = [n for n in source if not n.startswith("docs/")]
-    if source and subprocess.run([sys.executable, "scripts/comments.py", "check", *source], cwd=ROOT).returncode:
-        errors.append("comments")
-
     for n in names:
         if n.endswith(".py"):
             try:

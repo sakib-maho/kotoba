@@ -114,6 +114,7 @@ import Testing
 
     @Test func turningItOnClearsAStaleGoogleDown() async {
         let t = TranslationService(ling: LingClient())
+        t.simulateAppleUnavailable = true
         t.simulateGoogleDown = true
         for _ in 0..<GoogleHealth.downAfter { _ = await t.translate("Hello", source: "en-US", target: "zh-CN", kind: .draft) }
         #expect(t.health.googleDown)

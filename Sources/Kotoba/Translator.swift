@@ -109,6 +109,8 @@ final class TranslationService {
 
     var simulateGoogleDown = false
 
+    var simulateAppleUnavailable = false
+
     var googleOff = false {
         didSet {
             guard googleOff != oldValue else { return }
@@ -170,6 +172,16 @@ final class TranslationService {
                 return out
             }
         }
+        // On-device first: private, free and never rate-limited; Google is only the fallback.
+        let appleStarted = Date()
+        if let out = await viaApple(text, source: source, target: target) {
+            trace?.attempts.append(.init(provider: "apple", seconds: Date().timeIntervalSince(appleStarted), failure: nil))
+            if kind != .draft { debugLog("translate via=apple kind=\(kind)") }
+            return out
+        }
+        if kind != .draft {
+            trace?.attempts.append(.init(provider: "apple", seconds: Date().timeIntervalSince(appleStarted), failure: "unavailable"))
+        }
         if googleOff {
         } else if google.open() {
             let started = Date()
@@ -192,14 +204,6 @@ final class TranslationService {
         } else {
             trace?.attempts.append(.init(provider: "google", seconds: 0, failure: google.down ? "down" : "rateLimited"))
         }
-        if kind == .draft { return nil }
-        let started = Date()
-        if let out = await viaApple(text, source: source, target: target) {
-            trace?.attempts.append(.init(provider: "apple", seconds: Date().timeIntervalSince(started), failure: nil))
-            debugLog("translate via=apple kind=\(kind)")
-            return out
-        }
-        trace?.attempts.append(.init(provider: "apple", seconds: Date().timeIntervalSince(started), failure: "unavailable"))
         return nil
     }
 
@@ -378,6 +382,7 @@ final class TranslationService {
 
     private func viaApple(_ text: String, source: String, target: String) async -> String? {
         guard #available(macOS 26, *) else { return nil }
+        guard !simulateAppleUnavailable else { return nil }
         guard source != "auto" else { return nil }
         let from = Locale.Language(identifier: Self.appleCode(source))
         let to = Locale.Language(identifier: Self.appleCode(target))

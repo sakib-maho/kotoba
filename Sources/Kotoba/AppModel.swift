@@ -2337,6 +2337,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .aqua)
+        // Interpreter mode always starts off: after a crash or force-quit it must not leave the
+        // system microphone on BlackHole.
+        if model.settings.hearThem && model.settings.speakEnabled { model.setInterpreter(false) }
         NSApp.setActivationPolicy(model.settings.showInDock ? .regular : .accessory)
         menu.showMainWindow = { [weak self] in self?.showMainWindow() }
         menu.showOnboarding = { [weak self] in self?.showOnboarding() }
@@ -2415,6 +2418,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if model.settings.hearThem { model.setInterpreter(false) }
         model.stop()
         model.systemMic.release()
     }

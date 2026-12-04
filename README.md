@@ -8,17 +8,37 @@ Kotoba is a fork of [Cicada](https://github.com/wquguru/cicada) (Apache-2.0). Se
 
 ## What it does
 
-- **Subtitles:** system audio is captured with a Core Audio process tap; recognition and translation are on-device on Apple silicon.
-- **Hear them (new):** *Settings › Interpreting › Hear their translation* reads each translated sentence aloud on your normal output. Use earphones so the voice does not leak back into the call.
-- **Speak to them:** hold right `⌥` (or turn on Hands-free) and your translated voice goes out through the BlackHole 2ch virtual microphone.
-- **Notes and records:** each meeting is kept as a bilingual transcript with audio, stored on your Mac.
+- **Interpreter mode:** one switch in the menu bar. It listens to the call, reads the other side's translation aloud in your earphones, translates what you say into their language (hands-free, no key to hold), and records the meeting on your Mac.
+- **Subtitles:** system audio is captured with a Core Audio process tap; recognition and translation run on-device on Apple silicon.
+- **Hear them:** each translated sentence is read aloud on your normal output. Sentences the recognizer cut in half are joined before they are spoken, and their voice waits while you are talking.
+- **Speak to them:** your translated voice goes out through the BlackHole 2ch virtual microphone. Hold right `⌥`, or use hands-free (Interpreter mode turns it on).
+- **Records:** each meeting is kept as a bilingual transcript with audio.
+
+Measured on an M3 MacBook Pro with on-device translation: their Japanese becomes English audio about 1 s after each piece of speech is recognized (2 to 3 s after a short sentence ends); your English reaches the call in Japanese about 1 s after you stop.
+
+## Use it in Google Meet or Zoom
+
+One-time setup:
+
+1. Install [BlackHole 2ch](https://existential.audio/blackhole/) (or let Kotoba install it from the menu bar panel).
+2. Download the Japanese and English packs in System Settings › General › Language & Region › Translation Languages.
+3. Open Kotoba and allow System Audio Recording and Microphone when macOS asks.
+4. In Meet, set the microphone to **Default** (in Zoom, **Same as System**). Kotoba switches the Mac's default microphone to BlackHole while Interpreter mode is on, so the call follows it.
+
+Each meeting:
+
+1. Put on earphones, so their translated voice does not leak into the call.
+2. Click the Kotoba icon in the menu bar and turn on **Interpreter mode**.
+3. Turn it off when the meeting ends. Your microphone goes back to normal (also after a crash, the next time Kotoba opens).
+
+## Install
+
+Download the latest `Kotoba-<version>-macOS-AppleSilicon.dmg` from [Releases](https://github.com/sakib-maho/kotoba/releases). Releases are ad-hoc signed, not notarized, so macOS blocks the first open. To allow it, open System Settings › Privacy & Security and click **Open Anyway** next to the Kotoba message, or build from source instead.
 
 ## Requirements
 
 - Apple silicon Mac, macOS 14.4 or newer (macOS 26 or newer for on-device translation).
-- Xcode Command Line Tools.
-- [BlackHole 2ch](https://existential.audio/blackhole/) for speaking into calls.
-- For on-device translation, download the Japanese and English packs in System Settings › General › Language & Region › Translation Languages.
+- Xcode Command Line Tools to build from source.
 
 ## Build
 
@@ -27,19 +47,22 @@ scripts/test.sh
 scripts/build.sh && open build/Kotoba.app
 ```
 
-The dev build uses its own bundle id (`io.github.sakib-maho.kotoba.dev`), so its settings and permissions are separate from a release build. It is ad-hoc signed and opens without a Gatekeeper override. Releases are not yet signed or notarized.
+The dev build uses its own bundle id (`io.github.sakib-maho.kotoba.dev`) and keeps its data in a separate `Kotoba Dev` folder. It is ad-hoc signed and opens without a Gatekeeper override because it is built on your Mac.
 
 ## Privacy
 
-- Audio and transcripts stay on your Mac unless you add an AI service key in Settings.
-- Without a key, Kotoba may send short pieces of transcript text to Google Translate (`translate.googleapis.com`) as a fallback. On macOS 26 and newer with the translation packs installed, Apple's on-device translation is available instead.
+- Audio, transcripts and recordings stay on your Mac, in `~/Library/Application Support/Kotoba/Sessions/` (`Kotoba Dev` for dev builds). Turn recording off in Settings.
+- Translation runs on the Mac first. Only if on-device translation is unavailable does Kotoba send short pieces of transcript text to Google Translate (`translate.googleapis.com`).
+- Nothing goes to an AI service unless you add a key in Settings.
 - Kotoba checks GitHub releases once a day for updates. There is no analytics or telemetry.
+- Recording other people may need their consent where you live: tell the other side before you record.
 
 ## Roadmap
 
-- Local voice cloning so the translated speech keeps your own voice.
-- A repeatable evaluation harness for latency, translation quality and speaker similarity.
-- Turn off the Google fallback with a setting.
+- Start Interpreter mode automatically when a call begins, and warn when the call app is not using BlackHole.
+- Local voice cloning, so the translated speech keeps your own voice (research and benchmarks in [docs/voice-cloning-research.md](docs/voice-cloning-research.md)).
+- A full evaluation harness for latency, translation quality and speaker similarity (first scripts in `eval/`).
+- A setting to turn off the Google fallback entirely.
 
 ## License
 

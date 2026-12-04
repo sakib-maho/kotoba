@@ -8,7 +8,7 @@ enum DevBuild {
 
     static var isDev: Bool { label != nil }
 
-    static var supportFolder: String { isDev ? "LiveSubs Dev" : "LiveSubs" }
+    static var supportFolder: String { isDev ? "Kotoba Dev" : "Kotoba" }
 
     static let channel = ProcessInfo.processInfo.environment["KOTOBA_DEBUG_CHANNEL"].flatMap { $0.isEmpty ? nil : $0 }
     static var debugChannel: String { "io.github.sakib-maho.kotoba.debug" + (channel.map { "." + $0 } ?? "") }

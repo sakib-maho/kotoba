@@ -194,6 +194,7 @@ struct MenuPanelView: View {
                     .toggleStyle(.switch).labelsHidden().tint(Palette.ink)
             }
 
+            InterpreterCard(model: model, settings: settings)
             if let p = model.ending { MeetingEndingStrip(model: model, pending: p, compact: true) }
             if model.running { LanguageNotice(model: model) }
             if model.hybridMicDenied { hybridMicStrip }

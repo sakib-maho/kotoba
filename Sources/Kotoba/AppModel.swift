@@ -2197,6 +2197,7 @@ final class AppModel: ObservableObject {
         case "hearThem":
             settings.hearThem = arg != "off"
             if !settings.hearThem { hearThemEngine.stop() }
+        case "interpreter": setInterpreter(arg != "off")
         case "hearThemSay":
             hearThemSayCounter += 1
             hearThemEngine.say(segment: -hearThemSayCounter, text: arg, language: listen.resolvedTarget)

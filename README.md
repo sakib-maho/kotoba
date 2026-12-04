@@ -33,7 +33,7 @@ Each meeting:
 
 ## Install
 
-Download the latest `Kotoba-<version>-macOS-AppleSilicon.dmg` from [Releases](https://github.com/sakib-maho/kotoba/releases). Releases are ad-hoc signed, not notarized, so macOS blocks the first open: right-click the app › Open, or build from source.
+Download the latest `Kotoba-<version>-macOS-AppleSilicon.dmg` from [Releases](https://github.com/sakib-maho/kotoba/releases). Releases are ad-hoc signed, not notarized, so macOS blocks the first open. To allow it, open System Settings › Privacy & Security and click **Open Anyway** next to the Kotoba message, or build from source instead.
 
 ## Requirements
 

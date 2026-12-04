@@ -4,7 +4,17 @@ extension AppModel {
     var interpreterOn: Bool { running && settings.speakEnabled && settings.hearThem }
 
     func setInterpreter(_ on: Bool) {
+        let saved = UserDefaults.standard
         if on {
+            let mine = settings.speakFromLang.code
+            if !interpreterOn {
+                saved.set(sourceSelection, forKey: "interpreterSavedSource")
+                saved.set(settings.target, forKey: "interpreterSavedTarget")
+            }
+            // A two-person call has a known pair: hear the other language, translate into yours.
+            // Auto-detect mistakes short Japanese for English, so it is not used here.
+            sourceSelection = mine.hasPrefix("ja") ? "en-US" : "ja-JP"
+            if targetLanguages.contains(where: { $0.code == mine }) { settings.target = mine }
             settings.hearThem = true
             settings.speakHandsFree = true
             settings.recordAudio = true
@@ -15,6 +25,8 @@ extension AppModel {
             if settings.speakEnabled { enableSpeaking(false) }
             settings.hearThem = false
             settings.speakHandsFree = false
+            if let source = saved.string(forKey: "interpreterSavedSource") { sourceSelection = source }
+            if let target = saved.string(forKey: "interpreterSavedTarget") { settings.target = target }
             hearThemEngine.stop()
         }
         objectWillChange.send()

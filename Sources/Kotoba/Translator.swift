@@ -143,6 +143,7 @@ final class TranslationService {
     var onDraft: ((Double, Bool) -> Void)?
 
     func translate(_ text: String, source: String, target: String, kind: Kind, trace: TranslateTrace? = nil) async -> String? {
+        let text = source.hasPrefix("en") ? NumberWords.englishMagnitudes(text) : text
         if source == target { return text }
         if kind == .draft, googleOff { return nil }
         if kind == .draft, let onDraft {

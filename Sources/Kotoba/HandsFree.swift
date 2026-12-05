@@ -7,7 +7,7 @@ struct HandsFreeDetector {
         var hangover = 1.0
         var longest = 12.0
         // After this long, a short breath ends the sentence, so the other side is not left waiting.
-        var soft = 7.0
+        var soft = 5.0
         var softHangover = 0.35
         var margin: Float = 4
         var lowest: Float = 0.004

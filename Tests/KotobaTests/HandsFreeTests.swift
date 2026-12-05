@@ -86,7 +86,7 @@ import Testing
     @Test func aShortBreathEarlyInASentenceKeepsItGoing() {
         var d = HandsFreeDetector(), t = 0.0
         _ = feed(&d, 0.0005, 3, clock: &t)
-        var events = feed(&d, 0.05, 3, clock: &t).map(\.0)
+        var events = feed(&d, 0.05, 2, clock: &t).map(\.0)
         events += feed(&d, 0.0005, 0.4, clock: &t).map(\.0)
         events += feed(&d, 0.05, 1, clock: &t).map(\.0)
         #expect(events == [.began])

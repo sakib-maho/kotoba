@@ -23,6 +23,8 @@ extension AppModel {
             settings.recordAudio = true
             if !settings.speakEnabled { enableSpeaking(true) }
             if !running { setRunning(true) }
+            if speak.passthrough == nil, let mic = speak.outputDevice() { speak.passthrough = VoicePassthrough(device: mic) }
+            debugLog("interpreter: passthrough \(speak.passthrough == nil ? "none" : "ready") to \(speak.outputDevice()?.name ?? "-")")
         } else {
             if running {
                 setRunning(false)
@@ -37,6 +39,8 @@ extension AppModel {
             if let display = saved.string(forKey: "interpreterSavedDisplay") { setDisplayMode(display) }
             hearThemEngine.stop()
             listen.muteOriginal(false)
+            speak.passthrough?.stop()
+            speak.passthrough = nil
         }
         objectWillChange.send()
     }

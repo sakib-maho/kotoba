@@ -86,6 +86,7 @@ final class SpeakEngine {
 
     let settings: AppSettings
     private(set) var voiceActive = false
+    nonisolated(unsafe) var passthrough: VoicePassthrough?
     // Only the user's own voice counts: their translation playing into the call is not heard here.
     var userTalking: Bool { voiceActive || phase == .listening }
     private(set) var phase: Phase = .idle {
@@ -213,6 +214,7 @@ final class SpeakEngine {
     private nonisolated func hear(_ buf: AVAudioPCMBuffer) {
         let n = Int(buf.frameLength)
         guard n > 0, let d = buf.floatChannelData?[0] else { return }
+        passthrough?.push(buf)
         let seconds = Double(n) / buf.format.sampleRate
         dump?.write(Data(bytes: d, count: n * 4))
         if feeding {

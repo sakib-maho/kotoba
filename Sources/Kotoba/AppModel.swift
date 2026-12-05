@@ -1489,6 +1489,7 @@ final class AppModel: ObservableObject {
             let target = listen.resolvedTarget
             let from = listen.activeLang?.code ?? "auto"
             hearThemEngine.userTalking = { [weak self] in self?.speak.userTalking == true }
+            hearThemEngine.onPlaying = { [weak self] playing in self?.listen.muteOriginal(playing) }
             hearThemEngine.retranslate = { [weak self] joined in
                 await self?.translator.translate(joined, source: from, target: target, kind: .sentence)
             }

@@ -17,6 +17,8 @@ final class HearThemEngine {
     var onSpoke: ((_ text: String, _ language: String, _ seconds: Double) -> Void)?
     var rate: Float = AVSpeechUtteranceDefaultSpeechRate
     var userTalking: (() -> Bool)?
+    /// Told when their translation starts and stops playing, to quiet the original voice.
+    var onPlaying: ((Bool) -> Void)?
 
     /// How long the unfinished tail of a piece waits for the next piece before it is spoken alone.
     static let fragmentHold: TimeInterval = 6
@@ -185,8 +187,10 @@ final class HearThemEngine {
         }
         for b in buffers.dropLast() { player.scheduleBuffer(b, completionCallbackType: .dataConsumed) { _ in } }
         let seconds = buffers.reduce(0) { $0 + Double($1.frameLength) / $1.format.sampleRate }
+        onPlaying?(true)
         player.play()
         await player.scheduleBuffer(buffers[buffers.count - 1], completionCallbackType: .dataPlayedBack)
+        onPlaying?(false)
         debugLog("hear them: spoke \(item.language) \(String(format: "%.1f", seconds)) s, waited \(String(format: "%.1f", Date().timeIntervalSince(item.queued) - seconds)) s")
         contentLog("HEAR \(item.text)")
         onSpoke?(item.text, item.language, seconds)

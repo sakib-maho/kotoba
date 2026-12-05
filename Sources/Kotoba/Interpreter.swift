@@ -36,6 +36,7 @@ extension AppModel {
             if let target = saved.string(forKey: "interpreterSavedTarget") { settings.target = target }
             if let display = saved.string(forKey: "interpreterSavedDisplay") { setDisplayMode(display) }
             hearThemEngine.stop()
+            listen.muteOriginal(false)
         }
         objectWillChange.send()
     }

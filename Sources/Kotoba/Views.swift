@@ -125,6 +125,8 @@ struct ChoiceRow: View {
 struct MenuPanelView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var settings: AppSettings
+    // The panel shows only Interpreter mode by default, so a meeting never needs more than one switch.
+    @AppStorage("panelShowMore") private var showMore = false
 
     private var sourceSections: [(header: String?, options: [ChoiceOption])] {
         let auto = model.candidates.map(\.name).joined(separator: "、")
@@ -199,26 +201,6 @@ struct MenuPanelView: View {
             if model.running { LanguageNotice(model: model) }
             if model.hybridMicDenied { hybridMicStrip }
             if let next = model.roomMicLost { roomMicLostStrip(next) }
-            AIServiceStrip(model: model, ling: model.ling)
-            UpdateBanner(updates: model.updates, model: model)
-
-            VStack(spacing: 6) {
-                ChoiceRow(label: L("听到"), value: heardValue.0, badge: heardValue.1, compact: true, sections: sourceSections) {
-                    model.sourceSelection = $0
-                }
-                ChoiceRow(label: L("翻译成"),
-                          value: targetName(model.listen.resolvedTarget),
-                          badge: settings.target == "system" ? (uiIsChinese ? L("跟随系统") : L("系统")) : nil,
-                          compact: true, options: targetOptions) {
-                    model.targetSelection = $0
-                }
-            }
-
-            micRow
-
-            Divider()
-
-            speakSection
             if let strip = systemMicStrip {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -232,28 +214,54 @@ struct MenuPanelView: View {
                 .background(RoundedRectangle(cornerRadius: 9).fill(Palette.accentPale))
             }
 
-            Divider()
+            Button(showMore ? L("收起") : L("更多设置")) { showMore.toggle() }
+                .buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Palette.tertiary)
+            if showMore {
+                AIServiceStrip(model: model, ling: model.ling)
+                UpdateBanner(updates: model.updates, model: model)
 
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("显示方式").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.ink)
-                    Spacer()
-                    HStack(spacing: 5) {
-                        KeyCap(settings.toggleKey.display)
-                        Text("轮换").foregroundStyle(Palette.tertiary)
+                VStack(spacing: 6) {
+                    ChoiceRow(label: L("听到"), value: heardValue.0, badge: heardValue.1, compact: true, sections: sourceSections) {
+                        model.sourceSelection = $0
                     }
-                    .font(.system(size: 11))
-                    .help(L("切换显示方式"))
+                    ChoiceRow(label: L("翻译成"),
+                              value: targetName(model.listen.resolvedTarget),
+                              badge: settings.target == "system" ? (uiIsChinese ? L("跟随系统") : L("系统")) : nil,
+                              compact: true, options: targetOptions) {
+                        model.targetSelection = $0
+                    }
                 }
-                HStack(spacing: 8) {
-                    ForEach(DisplayTile.modes, id: \.self) { mode in
-                        DisplayTile(mode: mode, selected: settings.displayMode == mode, caption: tileCaption(mode)) {
-                            pickDisplay(mode)
+
+                micRow
+
+                Divider()
+
+                speakSection
+                Divider()
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("显示方式").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.ink)
+                        Spacer()
+                        HStack(spacing: 5) {
+                            KeyCap(settings.toggleKey.display)
+                            Text("轮换").foregroundStyle(Palette.tertiary)
+                        }
+                        .font(.system(size: 11))
+                        .help(L("切换显示方式"))
+                    }
+                    HStack(spacing: 8) {
+                        ForEach(DisplayTile.modes, id: \.self) { mode in
+                            DisplayTile(mode: mode, selected: settings.displayMode == mode, caption: tileCaption(mode)) {
+                                pickDisplay(mode)
+                            }
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
+                    if settings.displayMode != "notes" || !model.ling.hasKey { displayCard }
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                if settings.displayMode != "notes" || !model.ling.hasKey { displayCard }
+
+                Divider()
             }
 
             Divider()

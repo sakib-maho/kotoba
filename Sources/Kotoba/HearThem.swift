@@ -169,7 +169,8 @@ final class HearThemEngine {
     private func play(_ item: Item) async {
         let u = AVSpeechUtterance(string: item.text)
         u.voice = Self.voice(for: item.language)
-        u.rate = rate
+        // Speed up as lines pile up (up to 1.4x), so the voice catches up instead of falling behind.
+        u.rate = min(AVSpeechUtteranceMaximumSpeechRate, rate * min(1.4, 1 + 0.15 * Float(queue.count)))
         let buffers = await SpeechWriter.write(u, with: synth)
         guard let first = buffers.first else { return }
         if !attached {

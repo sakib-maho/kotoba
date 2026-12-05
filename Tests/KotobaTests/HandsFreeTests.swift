@@ -71,8 +71,25 @@ import Testing
             events += feed(&d, 0.05, 0.3, clock: &t).map(\.0)
             events += feed(&d, 0.0005, 0.1, clock: &t).map(\.0)
         }
-        #expect(events == [.began, .ended(cut: true), .ended(cut: true)])
+        #expect(events == [.began, .ended(cut: true), .ended(cut: true), .ended(cut: true)])
         #expect(d.talking)
+    }
+
+    @Test func aLongTalkEndsAtAShortBreath() {
+        var d = HandsFreeDetector(), t = 0.0
+        _ = feed(&d, 0.0005, 3, clock: &t)
+        var events = feed(&d, 0.05, 8, clock: &t).map(\.0)
+        events += feed(&d, 0.0005, 0.4, clock: &t).map(\.0)
+        #expect(events == [.began, .ended(cut: false)])
+    }
+
+    @Test func aShortBreathEarlyInASentenceKeepsItGoing() {
+        var d = HandsFreeDetector(), t = 0.0
+        _ = feed(&d, 0.0005, 3, clock: &t)
+        var events = feed(&d, 0.05, 2, clock: &t).map(\.0)
+        events += feed(&d, 0.0005, 0.4, clock: &t).map(\.0)
+        events += feed(&d, 0.05, 1, clock: &t).map(\.0)
+        #expect(events == [.began])
     }
 
     @Test func theLineFollowsTheRoom() {

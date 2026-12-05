@@ -46,3 +46,25 @@ venv/bin/python eval/score.py --dir out --ref ref.wav --asr ./transcribe
 - Sample rates differ: Kotoba plays streamed speech as 24 kHz mono, while Irodori produces 48 kHz. Either the server resamples, or Kotoba reads the rate from a WAV header instead of assuming raw 24 kHz PCM.
 - The server reloads nothing between requests once the model is loaded, but it re-encodes the reference every time (about 0.2 s with Irodori MF). Caching it needs a small server-side wrapper.
 - Your own 10 to 30 s recording is needed for a real test; it stays on this Mac.
+
+## Recognition and translation on the first real call (2026-12-05)
+
+Measured on 25 of the other side's lines from a 12-minute Google Meet call (M3, 24 GB), scored by hand on the 10 lines with real content.
+
+| Recognizer | Time per line | Correct | Notes |
+|---|---|---|---|
+| Apple SpeechAnalyzer (current) | about 0.3 s, streaming | 7/10 | missed 外資, 出張, ディノ |
+| Qwen3-ASR 0.6B | 0.27 s | 5/10 | heard 綺麗 as 嫌い |
+| Qwen3-ASR 1.7B | 1.32 s | 7/10 | best on mixed Japanese and English |
+| SenseVoice Small | 0.06 s | 7.5/10 | weaker on loanwords |
+| Whisper large-v3 turbo | 2.10 s | 8/10 | invents text in silence ("ご視聴ありがとうございました") |
+
+No recognizer is clearly better than Apple, and only Apple streams partial text, so Apple stays.
+
+| Translator (56 lines, with the last 4 lines as context) | Time per line | Notes |
+|---|---|---|
+| Apple Translation (current) | about 0.1 s | literal; "9 to 10 million yen" became 9千円 |
+| Qwen3-4B Instruct (4-bit) | 0.86 s median | numbers wrong (90万円), flipped "your wife" to "my wife" |
+| Qwen3-8B (4-bit) | 1.48 s median offline | best: numbers right (900万円から1000万円), natural phrasing |
+
+Inside Kotoba during a live meeting, Qwen3-8B took 4 to 11 s per line (about 13 tokens/s on a base M3, sharing the GPU with recognition, speech and live notes), so it is too slow for live use on this Mac. It remains a good candidate for re-translating the record after a meeting. Scripts: `eval/asr_bakeoff.py`, `eval/mt_bakeoff.py`.

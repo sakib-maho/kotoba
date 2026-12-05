@@ -35,6 +35,17 @@ import Testing
         #expect(t == "Next we")
     }
 
+    @Test func fillersAndWrongLanguageNoiseAreNotReadAloud() {
+        #expect(!HearThemEngine.worthSaying("うん", sourceLanguage: "ja"))
+        #expect(!HearThemEngine.worthSaying("えっと。", sourceLanguage: "ja"))
+        #expect(!HearThemEngine.worthSaying("Inte canterou", sourceLanguage: "ja"))
+        #expect(!HearThemEngine.worthSaying("Spe", sourceLanguage: "ja"))
+        #expect(HearThemEngine.worthSaying("年収はいくらぐらいを求めていますか", sourceLanguage: "ja"))
+        #expect(HearThemEngine.worthSaying("はい。", sourceLanguage: "ja"))
+        #expect(HearThemEngine.worthSaying("電話", sourceLanguage: "ja"))
+        #expect(HearThemEngine.worthSaying("Thank you", sourceLanguage: "en"))
+    }
+
     @Test func japaneseJoinsWithoutSpace() {
         #expect(HearThemEngine.joiner("お集まり") == "")
         #expect(HearThemEngine.joiner("Thank you for") == " ")

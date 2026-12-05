@@ -1489,13 +1489,14 @@ final class AppModel: ObservableObject {
             let target = listen.resolvedTarget
             let from = listen.activeLang?.code ?? "auto"
             hearThemEngine.userTalking = { [weak self] in self?.speak.userTalking == true }
+            hearThemEngine.onPlaying = { [weak self] playing in self?.listen.muteOriginal(playing) }
             hearThemEngine.retranslate = { [weak self] joined in
                 await self?.translator.translate(joined, source: from, target: target, kind: .sentence)
             }
             let source = lineForSegment[segID].flatMap { line in
                 store.session(store.liveID)?.lines.first(where: { $0.id == line })?.src
             }
-            hearThemEngine.say(segment: segID, source: source, text: text, language: target)
+            hearThemEngine.say(segment: segID, source: source, sourceLanguage: from, text: text, language: target)
         }
         if let t = recentMeetingSegs[segID] { recentMeeting.append(.init(text: text, start: t.start, end: t.end)) }
         if heldJoin?.seg.id == segID { heldJoin?.translation = text }

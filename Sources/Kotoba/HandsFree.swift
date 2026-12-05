@@ -5,7 +5,10 @@ struct HandsFreeDetector {
         var onset = 0.1
         var bridge = 0.15
         var hangover = 1.0
-        var longest = 20.0
+        var longest = 12.0
+        // After this long, a short breath ends the sentence, so the other side is not left waiting.
+        var soft = 5.0
+        var softHangover = 0.35
         var margin: Float = 4
         var lowest: Float = 0.004
         var hold: Float = 0.5
@@ -53,7 +56,7 @@ struct HandsFreeDetector {
         }
         length += seconds
         quiet = rms >= line * tuning.hold ? 0 : quiet + seconds
-        if quiet >= tuning.hangover {
+        if quiet >= tuning.hangover || (length >= tuning.soft && quiet >= tuning.softHangover) {
             reset()
             return .ended(cut: false)
         }

@@ -48,6 +48,7 @@ final class SystemAudioTap {
 
     private var audioUnit: AudioUnit?
     private var tapID = AudioObjectID(kAudioObjectUnknown)
+    private var description: CATapDescription?
     private var aggregateID = AudioObjectID(kAudioObjectUnknown)
     private var clientFormat: AVAudioFormat?
     private var monoFormat: AVAudioFormat?
@@ -130,6 +131,7 @@ final class SystemAudioTap {
         let desc = CATapDescription(stereoGlobalTapButExcludeProcesses: Self.ownProcessObject().map { [$0] } ?? [])
         desc.name = "Kotoba"
         desc.isPrivate = true
+        description = desc
 
         var tap = AudioObjectID(kAudioObjectUnknown)
         var status = AudioHardwareCreateProcessTap(desc, &tap)
@@ -275,6 +277,21 @@ final class SystemAudioTap {
         }
         onAudio?(mono)
         return noErr
+    }
+
+    /// Silences what the other apps play (the tap still hears it), e.g. while their translation is
+    /// read aloud, so the listener hears one voice at a time.
+    func setMuted(_ muted: Bool) {
+        guard tapID != kAudioObjectUnknown, let desc = description else { return }
+        desc.muteBehavior = muted ? .muted : .unmuted
+        var addr = AudioObjectPropertyAddress(mSelector: kAudioTapPropertyDescription,
+                                              mScope: kAudioObjectPropertyScopeGlobal,
+                                              mElement: kAudioObjectPropertyElementMain)
+        var ref = desc
+        let status = withUnsafeMutablePointer(to: &ref) {
+            AudioObjectSetPropertyData(tapID, &addr, 0, nil, UInt32(MemoryLayout<CATapDescription>.size), $0)
+        }
+        if status != noErr { debugLog("audio tap: mute \(muted) failed \(status)") }
     }
 
     func stop() {

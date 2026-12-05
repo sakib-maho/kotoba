@@ -1219,6 +1219,8 @@ final class ListenEngine {
         }
     }
 
+    func muteOriginal(_ on: Bool) { (audioTap as? SystemAudioTap)?.setMuted(on) }
+
     func join(_ id: Int, into: Int, text: String) {
         let piece = segments.firstIndex(where: { $0.id == id }).map { segments.remove(at: $0) }
         joinedAway.insert(id)

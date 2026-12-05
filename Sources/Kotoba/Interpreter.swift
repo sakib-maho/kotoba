@@ -10,7 +10,10 @@ extension AppModel {
             if !interpreterOn {
                 saved.set(sourceSelection, forKey: "interpreterSavedSource")
                 saved.set(settings.target, forKey: "interpreterSavedTarget")
+                saved.set(settings.displayMode, forKey: "interpreterSavedDisplay")
             }
+            // Subtitles first: the translation shows in about a second, the voice follows.
+            setDisplayMode("bar")
             // A two-person call has a known pair: hear the other language, translate into yours.
             // Auto-detect mistakes short Japanese for English, so it is not used here.
             sourceSelection = mine.hasPrefix("ja") ? "en-US" : "ja-JP"
@@ -20,6 +23,8 @@ extension AppModel {
             settings.recordAudio = true
             if !settings.speakEnabled { enableSpeaking(true) }
             if !running { setRunning(true) }
+            if speak.passthrough == nil, let mic = speak.outputDevice() { speak.passthrough = VoicePassthrough(device: mic) }
+            debugLog("interpreter: passthrough \(speak.passthrough == nil ? "none" : "ready") to \(speak.outputDevice()?.name ?? "-")")
         } else {
             if running {
                 setRunning(false)
@@ -31,7 +36,11 @@ extension AppModel {
             settings.speakHandsFree = false
             if let source = saved.string(forKey: "interpreterSavedSource") { sourceSelection = source }
             if let target = saved.string(forKey: "interpreterSavedTarget") { settings.target = target }
+            if let display = saved.string(forKey: "interpreterSavedDisplay") { setDisplayMode(display) }
             hearThemEngine.stop()
+            listen.muteOriginal(false)
+            speak.passthrough?.stop()
+            speak.passthrough = nil
         }
         objectWillChange.send()
     }
@@ -58,7 +67,9 @@ struct InterpreterCard: View {
                     .toggleStyle(.switch).labelsHidden().tint(Palette.accent)
             }
             if model.interpreterOn {
-                Text("请戴耳机，避免回声").font(.system(size: 11)).foregroundStyle(Palette.tertiary)
+                let speakers = AudioDevices.defaultOutput.map { !$0.isVirtualMic && $0.name.localizedCaseInsensitiveContains("speaker") } ?? false
+                Text("请戴耳机，避免回声").font(.system(size: 11, weight: speakers ? .semibold : .regular))
+                    .foregroundStyle(speakers ? Palette.accentInk : Palette.tertiary)
             }
         }
         .padding(12)

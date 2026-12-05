@@ -3,7 +3,7 @@ import AVFoundation
 @MainActor
 final class HearThemEngine {
     static let maxBacklog = 3
-    static let maxAge: TimeInterval = 8
+    static let maxAge: TimeInterval = 12
 
     private struct Item { let id: Int; let text: String; let language: String; let queued: Date }
 
@@ -29,12 +29,16 @@ final class HearThemEngine {
     /// The recognizer cuts a little late, so a piece is often "whole sentences + the first words of
     /// the next one" ("…についてご" then "報告します。…"). Whole sentences are spoken at once; the
     /// unfinished tail is carried into the next piece and translated with it.
-    func say(segment id: Int, source: String? = nil, text: String, language: String) {
+    func say(segment id: Int, source: String? = nil, sourceLanguage: String = "", text: String, language: String) {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, !spoken.contains(id) else { return }
         spoken.insert(id)
         if spoken.count > 400, let oldest = spoken.min() { spoken.remove(oldest) }
         let src = source?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard Self.worthSaying(src, sourceLanguage: sourceLanguage) else {
+            debugLog("hear them: skipped a filler or noise line")
+            return
+        }
         guard !src.isEmpty, retranslate != nil else { enqueue(clean, language); return }
         carryTask?.cancel()
         let previous = carry
@@ -80,6 +84,21 @@ final class HearThemEngine {
     }
 
     nonisolated static let realEnders = Set<Character>("すたかねよいだうくぐつぬぶむるんわさぞなょゃ」』）")
+
+    nonisolated static let fillers: Set<String> = ["うん", "うーん", "ううん", "えー", "えっと", "ええと", "あの", "あのー", "まあ", "あ", "え", "ん"]
+
+    /// Fillers ("うん" became "Luck") and noise the recognizer forced into the wrong language ("Spe",
+    /// "Inte canterou" while listening for Japanese) are shown as subtitles but not read aloud.
+    nonisolated static func worthSaying(_ source: String, sourceLanguage: String) -> Bool {
+        let core = source.filter { !"。、！？.,!?…ー〜 「」".contains($0) }
+        guard !core.isEmpty else { return source.isEmpty }
+        if fillers.contains(source.filter { !"。、！？.,!?… ".contains($0) }) { return false }
+        if sourceLanguage.hasPrefix("ja") {
+            let japanese = core.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) || (0x4E00...0x9FFF).contains($0.value) }
+            if !japanese { return false }
+        }
+        return core.count >= 2 || core.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+    }
 
     nonisolated static func dropFalseEnd(_ text: String) -> String {
         let chars = Array(text)

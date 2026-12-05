@@ -1495,7 +1495,7 @@ final class AppModel: ObservableObject {
             let source = lineForSegment[segID].flatMap { line in
                 store.session(store.liveID)?.lines.first(where: { $0.id == line })?.src
             }
-            hearThemEngine.say(segment: segID, source: source, text: text, language: target)
+            hearThemEngine.say(segment: segID, source: source, sourceLanguage: from, text: text, language: target)
         }
         if let t = recentMeetingSegs[segID] { recentMeeting.append(.init(text: text, start: t.start, end: t.end)) }
         if heldJoin?.seg.id == segID { heldJoin?.translation = text }

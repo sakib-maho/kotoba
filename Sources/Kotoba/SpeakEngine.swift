@@ -86,7 +86,8 @@ final class SpeakEngine {
 
     let settings: AppSettings
     private(set) var voiceActive = false
-    var userTalking: Bool { voiceActive || phase != .idle }
+    // Only the user's own voice counts: their translation playing into the call is not heard here.
+    var userTalking: Bool { voiceActive || phase == .listening }
     private(set) var phase: Phase = .idle {
         didSet {
             if phase == .idle { unitIdle() }

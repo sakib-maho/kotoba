@@ -234,6 +234,11 @@ protocol RecognitionStream: AnyObject, Sendable {
     func finalize(through seconds: Double) async throws
     func finish() async
     func cancel() async
+    func hint(_ terms: [String]) async
+}
+
+extension RecognitionStream {
+    func hint(_ terms: [String]) async {}
 }
 
 // MARK: - macOS 26: SpeechAnalyzer
@@ -305,6 +310,12 @@ final class Analyzer: RecognitionStream, @unchecked Sendable {
     }
 
     func append(_ buffer: AVAudioPCMBuffer) { input.yield(AnalyzerInput(buffer: buffer)) }
+
+    func hint(_ terms: [String]) async {
+        let context = AnalysisContext()
+        context.contextualStrings[.general] = terms
+        do { try await analyzer.setContext(context) } catch { debugLog("vocabulary hint: \(error)") }
+    }
 
     func finalize(through seconds: Double) async throws {
         try await analyzer.finalize(through: CMTime(seconds: seconds, preferredTimescale: 1000))

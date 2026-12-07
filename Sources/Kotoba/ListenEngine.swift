@@ -97,6 +97,9 @@ final class ListenEngine {
     private var roomMuted = false
     private var startedAt = Date()
     private var recognizer: RecognitionStream?
+    private var meetingTerms = MeetingTerms.load()
+    private var hintedTerms: [String] = []
+    private var finalsSinceHint = 0
     private var resultsTask: Task<Void, Never>?
     private var refiner: RecordRefiner?
     private var refinerGen = 0
@@ -676,6 +679,18 @@ final class ListenEngine {
         }
     }
 
+    private func learnVocabulary(_ text: String) {
+        meetingTerms.learn(text, language: activeLang?.code ?? "")
+        finalsSinceHint += 1
+        guard finalsSinceHint >= 6 else { return }
+        finalsSinceHint = 0
+        let terms = meetingTerms.terms
+        guard terms != hintedTerms, let recognizer else { return }
+        hintedTerms = terms
+        meetingTerms.save()
+        Task { await recognizer.hint(terms) }
+    }
+
     private func handle(_ result: Recognition.Piece, generation gen: Int) {
         guard gen == generation, isRunning else { return }
         failureStreak = 0
@@ -683,6 +698,7 @@ final class ListenEngine {
         if !text.isEmpty { lastWordsAt = Date(); onWords?() }
         if result.isFinal {
             text = HeardText.clean(text)
+            learnVocabulary(text)
             let fuller = HeardText.fuller(final: text, draft: sentenceCutHead ?? volatileText)
             let splitAt = pendingSplit
             pendingSplit = nil

@@ -97,6 +97,9 @@ final class ListenEngine {
     private var roomMuted = false
     private var startedAt = Date()
     private var recognizer: RecognitionStream?
+    private var meetingTerms = MeetingTerms.load()
+    private var hintedTerms: [String] = []
+    private var finalsSinceHint = 0
     private var resultsTask: Task<Void, Never>?
     private var refiner: RecordRefiner?
     private var refinerGen = 0
@@ -676,6 +679,18 @@ final class ListenEngine {
         }
     }
 
+    private func learnVocabulary(_ text: String) {
+        meetingTerms.learn(text, language: activeLang?.code ?? "")
+        finalsSinceHint += 1
+        guard finalsSinceHint >= 6 else { return }
+        finalsSinceHint = 0
+        let terms = meetingTerms.terms
+        guard terms != hintedTerms, let recognizer else { return }
+        hintedTerms = terms
+        meetingTerms.save()
+        Task { await recognizer.hint(terms) }
+    }
+
     private func handle(_ result: Recognition.Piece, generation gen: Int) {
         guard gen == generation, isRunning else { return }
         failureStreak = 0
@@ -683,6 +698,7 @@ final class ListenEngine {
         if !text.isEmpty { lastWordsAt = Date(); onWords?() }
         if result.isFinal {
             text = HeardText.clean(text)
+            learnVocabulary(text)
             let fuller = HeardText.fuller(final: text, draft: sentenceCutHead ?? volatileText)
             let splitAt = pendingSplit
             pendingSplit = nil
@@ -1309,7 +1325,8 @@ final class ListenEngine {
         let long = cjk ? volatileText.count >= 24 : volatileText.split(separator: " ").count >= 10
         guard long else { return }
         let held = Date().timeIntervalSince(volatileStartedAt)
-        let needed = held >= 8 ? 0.15 : 0.3
+        let waitingForVerb = held < 8 && HeardText.looksUnfinished(volatileText, code: activeLang?.code ?? "")
+        let needed = held >= 8 ? 0.15 : waitingForVerb ? 0.9 : 0.3
         let c = router.clock()
         let mid = c.pause.end - c.pause.length / 2
         let through: Double, why: String
@@ -1325,7 +1342,7 @@ final class ListenEngine {
         } else if let b = boundaryCut(c.fed, held: held) {
             (through, why) = (b.end, b.kind == .clause ? "clause" : "word")
             boundary = (b.at, b.kind)
-        } else if Date().timeIntervalSince(volatileChangedAt) >= (held >= 8 ? 0.6 : 1.2) {
+        } else if Date().timeIntervalSince(volatileChangedAt) >= (held >= 8 ? 0.6 : waitingForVerb ? 2 : 1.2) {
             (through, why) = (c.fed, "stalled")
         } else {
             return

@@ -78,6 +78,14 @@ enum HeardText {
         return out
     }
 
+    /// A Japanese sentence that stops on a particle or a comma ("…部署が", "…して、") is still waiting for
+    /// its verb; a short pause there is the speaker thinking, not the end.
+    static func looksUnfinished(_ text: String, code: String) -> Bool {
+        guard code.hasPrefix("ja"),
+              let last = text.trimmingCharacters(in: .whitespacesAndNewlines).last else { return false }
+        return "はがをにでとのてもへや、，".contains(last)
+    }
+
     static func isCJK(_ text: String) -> Bool {
         text.unicodeScalars.contains { $0.properties.isIdeographic || (0x3040...0x30FF).contains($0.value) }
     }

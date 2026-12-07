@@ -24,3 +24,16 @@ final class MeetingTermsTests: XCTestCase {
         XCTAssertLessThanOrEqual(v.terms.count, 3)
     }
 }
+
+final class UnfinishedJapaneseTests: XCTestCase {
+    func testParticleEndsWaitForTheVerb() {
+        XCTAssertTrue(HeardText.looksUnfinished("各部署が", code: "ja-JP"))
+        XCTAssertTrue(HeardText.looksUnfinished("開発部にお願いして、", code: "ja-JP"))
+    }
+
+    func testFinishedAndOtherLanguagesDoNotWait() {
+        XCTAssertFalse(HeardText.looksUnfinished("開発部に依頼します", code: "ja-JP"))
+        XCTAssertFalse(HeardText.looksUnfinished("それでいいですか", code: "ja-JP"))
+        XCTAssertFalse(HeardText.looksUnfinished("the department,", code: "en-US"))
+    }
+}

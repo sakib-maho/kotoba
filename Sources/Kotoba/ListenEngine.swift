@@ -1325,7 +1325,8 @@ final class ListenEngine {
         let long = cjk ? volatileText.count >= 24 : volatileText.split(separator: " ").count >= 10
         guard long else { return }
         let held = Date().timeIntervalSince(volatileStartedAt)
-        let needed = held >= 8 ? 0.15 : 0.3
+        let waitingForVerb = held < 8 && HeardText.looksUnfinished(volatileText, code: activeLang?.code ?? "")
+        let needed = held >= 8 ? 0.15 : waitingForVerb ? 0.9 : 0.3
         let c = router.clock()
         let mid = c.pause.end - c.pause.length / 2
         let through: Double, why: String
@@ -1341,7 +1342,7 @@ final class ListenEngine {
         } else if let b = boundaryCut(c.fed, held: held) {
             (through, why) = (b.end, b.kind == .clause ? "clause" : "word")
             boundary = (b.at, b.kind)
-        } else if Date().timeIntervalSince(volatileChangedAt) >= (held >= 8 ? 0.6 : 1.2) {
+        } else if Date().timeIntervalSince(volatileChangedAt) >= (held >= 8 ? 0.6 : waitingForVerb ? 2 : 1.2) {
             (through, why) = (c.fed, "stalled")
         } else {
             return

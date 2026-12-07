@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- New: while their translation is read aloud, their original voice is muted, so you hear one voice at a time.
+- New: in Interpreter mode the other side hears your own voice quietly under the translation, so there is no dead air.
+- New: Kotoba learns the names and jargon your meetings keep using and gives them to the recognizer, so the same word is heard the same way next time. Terms stay on your Mac.
+- Japanese lines that stop on a particle wait a little longer for the verb, so a short pause no longer cuts a phrase in half.
+- Fillers and noise are shown as subtitles but not read aloud; large numbers are translated as "million" or "billion".
+- Their voice speeds up when sentences pile up, and a line no longer waits for you unless you are talking.
+- The menu bar popup is simpler: Interpreter mode first, everything else under "More settings".
+
 ## 0.2.0
 
 - New: Interpreter mode, one switch in the menu bar that turns on listening, their translation read aloud, hands-free talking and local recording.

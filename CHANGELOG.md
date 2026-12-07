@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Opening Kotoba no longer pops up the meetings window; it lives in the menu bar and, while listening, shows only the subtitle bar.
+
 ## 0.3.0
 
 - New: while their translation is read aloud, their original voice is muted, so you hear one voice at a time.

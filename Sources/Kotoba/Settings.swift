@@ -260,7 +260,7 @@ final class AppSettings: ObservableObject {
         aiCustomOnly = defaults.bool(forKey: "aiCustomOnly")
         aiCustomNotesOwn = defaults.bool(forKey: "aiCustomNotesOwn")
         aiCustomNotesBase = defaults.string(forKey: "aiCustomNotesBase") ?? ""
-        displayMode = defaults.string(forKey: "displayMode") ?? "notes"
+        displayMode = defaults.string(forKey: "displayMode") ?? "bar"
         speakVoices = defaults.dictionary(forKey: "speakVoices") as? [String: String] ?? [:]
         endWithApp = defaults.object(forKey: "endWithApp") as? Bool ?? true
         showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true

@@ -2378,8 +2378,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
                 MainActor.assumeIsolated { self?.showOnboarding() }
             }
-        } else if !Self.launchedAsLoginItem {
-            showMainWindow()
         }
         model.installDebugControl()
         UNUserNotificationCenter.current().delegate = self
@@ -2418,12 +2416,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             showMainWindow()
             if let id { model.mainShow = id }
         }
-    }
-
-    private static var launchedAsLoginItem: Bool {
-        guard let event = NSAppleEventManager.shared().currentAppleEvent else { return false }
-        return event.eventID == kAEOpenApplication
-            && event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
     }
 
     func applicationWillTerminate(_ notification: Notification) {
